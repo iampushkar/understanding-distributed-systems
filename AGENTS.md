@@ -1,4 +1,4 @@
-# AGENT.md — Distributed Systems Case Studies Repository
+# AGENTS.md — Distributed Systems Case Studies Repository
 
 ## Purpose & Scope
 This repository holds hands-on case studies and Java implementations based on *Understanding Distributed Systems* (2nd Edition) by Roberto Vitillo.
@@ -7,7 +7,7 @@ Coding agents use this file to build, test, and document each case study consist
 ## Repository Layout
 ```text
 understanding-distributed-systems-labs/
-├── AGENT.md
+├── AGENTS.md
 ├── README.md
 ├── 01-idempotent-payments/
 ├── 02-raft-leader-election/
