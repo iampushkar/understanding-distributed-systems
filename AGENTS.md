@@ -9,7 +9,6 @@ Coding agents use this file to build, test, and document each case study consist
 understanding-distributed-systems-labs/
 ├── AGENT.md
 ├── README.md
-├── shared-chaos-harness/
 ├── 01-idempotent-payments/
 ├── 02-raft-leader-election/
 ├── 03-transactional-outbox/
@@ -27,7 +26,7 @@ Each numbered case study directory (`01-*` through `05-*`) contains:
 * **Build Tool:** Maven (`pom.xml`) with standard lifecycle commands (`mvn test`).
 
 ## Working Rules for Coding Agents
-1. **Stay Scoped to the Active Case Study:** When working inside `0X-<topic>/`, modify files only in that folder and `shared-chaos-harness/` (if explicitly needed). Do not refactor unrelated case studies.
+1. **Stay Scoped to the Active Case Study:** When working inside `0X-<topic>/`, modify files only in that folder. Do not refactor unrelated case studies.
 2. **Preserve Core Invariants First:** Before optimizing or adding features, verify that domain invariants hold under concurrency and injected faults (for example, at-most-once balance debit in `01-idempotent-payments`).
 3. **Keep Dependencies Minimal:** Favor standard JDK classes (`ConcurrentHashMap`, `CompletableFuture`, `HttpClient`, `ExecutorService`) and Spring Boot starters over heavy third-party frameworks unless the assignment specifically tests that mechanism.
 4. **Separate Fault Injection from Business Logic:** Keep chaos modes (`SLOW_PROCESSING`, `DROP_RESPONSE`, simulated crashes, delays) in interceptors, test harnesses, or explicit fault-injection hooks—never mixed into core state transitions.

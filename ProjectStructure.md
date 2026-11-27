@@ -1,7 +1,5 @@
 understanding-distributed-systems-labs/
 ├── README.md                          # 5-week roadmap, trade-off log, and setup guide
-├── shared-chaos-harness/              # Reusable Java fault-injection & test utilities
-│
 ├── 01-idempotent-payments/            # Week 1: Reliable Links, APIs & Idempotency (Ch 1–5)
 │   ├── README.md                      # Problem statement + step-by-step solution (below)
 │   └── src/                           # Spring Boot service + HttpClient retry tests
