@@ -16,6 +16,7 @@ Your task is to propagate trace context across synchronous and async boundaries,
 * **Multi-Hop Flow & Tail Latency:** Model `Gateway -> Auth -> Pricing` plus an async audit task, injecting a delay on a small fraction of `Pricing` calls to create a wide `p50` vs. `p99` gap.
 * **Structured Span Records:** Record `traceId`, `spanId`, `parentSpanId`, `serviceName`, `durationMs`, and `status`.
 * **SLI & Error Budget:** Compute availability and latency SLIs against a configurable SLO (such as `99.0%`), remaining error budget, and burn rate.
+* **Determinism:** Inject `Clock` and delay/tail-injection decision sources so span durations and p50/p99 assertions are reproducible in tests.
 * **Invariant:** Every slow or failed trace can be reconstructed end-to-end, and error budget calculations update accurately from recorded events.
 
 ---

@@ -16,6 +16,7 @@ Your task is to model a latency-degrading downstream service and protect the cal
 * **Load Shedding:** Reject excess concurrency immediately (such as `503 Service Unavailable`) via a bounded permit (`Semaphore`) rather than queuing unbounded work.
 * **Circuit Breaker:** Transition across `CLOSED`, `OPEN`, and `HALF_OPEN` states based on failure/timeout rate in a sliding window, cooldown timer, and probe requests.
 * **Retries & Budget:** Use exponential backoff with full jitter and enforce a strict timeout budget.
+* **Determinism:** Inject `Clock`/sleeper and `Random`/jitter source so circuit transitions, backoff, and timeout-budget tests are deterministic.
 * **Invariant:** Overload fails fast without exhausting upstream threads, and the system recovers automatically once downstream health returns.
 
 ---

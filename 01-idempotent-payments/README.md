@@ -32,9 +32,10 @@ Without idempotency and atomic state transitions, retries or concurrent duplicat
    * Deterministic business error (such as insufficient funds): save `COMPLETED` with `400 Bad Request`.
    * Unexpected crash: remove the `IN_PROGRESS` record so the client can retry.
    * Chaos hooks: `SLOW_PROCESSING` sleeps `400 ms` before debiting; `DROP_RESPONSE` commits first, then sleeps `3000 ms` before replying.
+5. **Key Expiry (TTL):** Store `createdAt`/`expiresAt` on records and configure a TTL (e.g., 24h in prod, short in tests). On lookup, lazily evict expired `COMPLETED` records before applying existing-key rules; optionally run a scheduled cleanup for memory hygiene. Never evict `IN_PROGRESS` records unless they exceed a separate stale timeout.
 
 ```text
-FUNCTION handlePayment(key, request, chaosMode):
+FUNCTION handlePayment(key, request, chaosMode, now):
   IF key IS BLANK:
     RETURN 400 BAD_REQUEST
 
@@ -42,23 +43,27 @@ FUNCTION handlePayment(key, request, chaosMode):
     sleep(400 ms)
 
   payloadHash = sha256(normalize(request))
-  existing = store.putIfAbsent(key, Record(key, payloadHash, IN_PROGRESS))
+  newRecord = Record(key, payloadHash, IN_PROGRESS, createdAt = now, expiresAt = now + ttl)
+  existing = store.putIfAbsent(key, newRecord)
 
   IF existing IS NOT NULL:
-    IF existing.payloadHash != payloadHash:
+    IF existing.status == COMPLETED AND existing.expiresAt <= now:
+      store.remove(key, existing)
+      existing = store.putIfAbsent(key, newRecord)
+    ELSE IF existing.payloadHash != payloadHash:
       RETURN 422 UNPROCESSABLE_ENTITY
-    IF existing.status == IN_PROGRESS:
+    ELSE IF existing.status == IN_PROGRESS:
       RETURN 409 CONFLICT WITH header "Retry-After: 1"
-    IF existing.status == COMPLETED:
+    ELSE IF existing.status == COMPLETED:
       RETURN existing.httpStatus, existing.cachedResponse
 
   TRY:
     debitOnce(request.accountId, request.amount)
     response = PaymentResponse(id = newUuid(), status = "SETTLED")
-    store.put(key, Record(key, payloadHash, COMPLETED, 201, response))
+    store.put(key, Record(key, payloadHash, COMPLETED, 201, response, now, now + ttl))
     result = (201 CREATED, response)
   CATCH InsufficientFundsException AS err:
-    store.put(key, Record(key, payloadHash, COMPLETED, 400, err.message))
+    store.put(key, Record(key, payloadHash, COMPLETED, 400, err.message, now, now + ttl))
     result = (400 BAD_REQUEST, err.message)
   CATCH UnexpectedCrashException AS err:
     store.remove(key)
@@ -75,4 +80,4 @@ END FUNCTION
 * **Lost response retry:** Trigger `DROP_RESPONSE`, catch timeout, retry with `NONE`, verify `201 Created` and single debit.
 * **Concurrent storm:** Send 10 parallel requests with `SLOW_PROCESSING`, verify one `201` and nine `409` responses, retry `409` calls after backoff, and verify identical transaction IDs and balance.
 * **Payload mismatch:** Reuse a `COMPLETED` key with a changed `amount` and verify `422 Unprocessable Entity`.
-* **Key expiry:** Expire entries after a test TTL and verify a reused key runs as a new payment.
+* **Key expiry:** Use an injectable `Clock`/TTL (short test TTL, e.g. `5s`); advance or wait past expiry and verify a reused key is treated as a new payment while in-flight `IN_PROGRESS` keys are not evicted.

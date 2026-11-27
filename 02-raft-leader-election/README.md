@@ -15,6 +15,7 @@ Your task is to simulate a 5-node Raft leader election cluster in Java over asyn
 * **Cluster Size:** 5 nodes (`N = 5`), majority quorum = `3` (`floor(N / 2) + 1`).
 * **Node State:** `currentTerm`, `votedFor`, `role` (`FOLLOWER`, `CANDIDATE`, `LEADER`), and randomized election timeout (such as `150 ms` to `300 ms`).
 * **RPCs:** `RequestVote(term, candidateId)` and `AppendEntries(term, leaderId)` (heartbeats).
+* **Determinism:** Inject `Clock`, `Random`, and scheduler/timer abstractions so tests can control timeouts and split-vote scenarios without flaky sleeps.
 * **Safety Invariant:** At most **one** leader is elected per term.
 * **Liveness Invariant:** A new leader is elected when at least `3` of `5` nodes are healthy and able to communicate; election stalls when fewer than `3` nodes are available.
 
