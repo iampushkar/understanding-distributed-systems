@@ -18,7 +18,6 @@ understanding-distributed-systems-labs/
 ```
 Each numbered case study directory (`01-*` through `05-*`) contains:
 * `README.md`: Problem statement, contract/invariants, design notes, and pseudocode.
-* `notes.md`: Chapter takeaways and reflection answers.
 * `src/`: Java implementation and automated tests.
 
 ## Tech Stack & Conventions
@@ -33,11 +32,11 @@ Each numbered case study directory (`01-*` through `05-*`) contains:
 3. **Keep Dependencies Minimal:** Favor standard JDK classes (`ConcurrentHashMap`, `CompletableFuture`, `HttpClient`, `ExecutorService`) and Spring Boot starters over heavy third-party frameworks unless the assignment specifically tests that mechanism.
 4. **Separate Fault Injection from Business Logic:** Keep chaos modes (`SLOW_PROCESSING`, `DROP_RESPONSE`, simulated crashes, delays) in interceptors, test harnesses, or explicit fault-injection hooks—never mixed into core state transitions.
 5. **Write Determinable Tests:** Avoid flaky `Thread.sleep`-only assertions where latches, timeouts, or state checks can verify outcomes reliably. Always run `mvn test` after code changes and report exact test results.
-6. **Documentation Style:** Keep `README.md` and `notes.md` concise, clear, and technical. Match existing HTTP status codes, headers, and field names when extending an existing case study.
+6. **Documentation Style:** Keep `README.md` concise, clear, and technical. Match existing HTTP status codes, headers, and field names when extending an existing case study.
 
 ## How to Start a Case Study Session
 When asked to implement or extend a case study:
-1. Read `0X-<topic>/README.md` and `notes.md` first.
+1. Read `0X-<topic>/README.md` first.
 2. Check existing classes and tests in `0X-<topic>/src/`.
 3. Implement incremental changes with clear package boundaries (`api`, `service`, `model`, `test`).
 4. Run the test suite and summarize what changed, what tests pass, and any remaining edge cases.
